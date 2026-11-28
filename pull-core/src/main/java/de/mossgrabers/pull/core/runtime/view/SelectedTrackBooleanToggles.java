@@ -55,6 +55,9 @@ final class SelectedTrackBooleanToggles
     }
 
 
+    void clear (final SelectedTrackBoolean property) { this.lanes.get (property).clear (); }
+
+
     private static boolean value (final SelectedTrackSnapshot selected, final SelectedTrackBoolean property)
     {
         return switch (property)

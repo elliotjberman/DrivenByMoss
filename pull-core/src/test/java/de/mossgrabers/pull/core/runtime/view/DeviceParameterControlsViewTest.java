@@ -490,7 +490,7 @@ class DeviceParameterControlsViewTest
             final List<DevicePageState.Channel> channels = java.util.stream.IntStream.range (0, 8).mapToObj (index -> new DevicePageState.Channel (true, "layer-" + (this.channelOffset + index), "Layer", "LAYER", new de.mossgrabers.pull.core.api.output.RgbColor (50, 50, 50), index == 0, true, false, false, false, false, false, false, 0, 0)).toList ();
             final var device = new DevicePageState.Device (true, "Device", true, true, true, false, false, this.layerBank != null, this.layerBank != null, 0,
                 List.of ("Device menu"), List.of ("Page A", "Page B"), this.observedPage, List.of ());
-            final var selection = new DevicePageState.Selection (true, this.layerBank != null, true, true, this.channelOffset, 0, 0, false, false, false, 0, "track");
+            final var selection = new DevicePageState.Selection (true, this.layerBank != null, true, true, this.channelOffset, 0, 0, false, false, false, 0);
             final var page = new DevicePageState (this.observedKind, device, channels, channels.get (0),
                 List.of (new DevicePageState.Parameter (true, "Stale raw parameter", 0, 0, "Stale raw value", true, false)), List.of (), selection, this.observedOwner);
             final var e = ControllerBridgeSnapshot.empty ();

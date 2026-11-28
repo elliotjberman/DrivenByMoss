@@ -3,12 +3,16 @@
 package de.mossgrabers.pull.core.ui.page;
 
 import de.mossgrabers.pull.core.api.DevicePageState;
+import de.mossgrabers.pull.core.api.SelectedTrackSnapshot;
+import de.mossgrabers.pull.core.api.TrackMonitorMode;
 import de.mossgrabers.pull.core.api.output.*;
 import de.mossgrabers.pull.core.ui.component.ChoiceCell;
 import de.mossgrabers.pull.core.ui.component.TextContent;
 import de.mossgrabers.pull.core.ui.component.Toggle;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
+import java.util.Optional;
 import static de.mossgrabers.pull.core.ui.PageStyle.*;
 
 /** Complete core-owned image for frozen Device/channel pages, shared with the offline catalog. */
@@ -16,6 +20,15 @@ public final class DevicePageRenderer
 {
     private static final ChoiceCell.Style MENU = new ChoiceCell.Style (COLUMN_WIDTH - 2, 17, 5, 0, 13, 9, DisplayTextFit.SHRINK);
     private DevicePageRenderer () { }
+
+    public static ControllerDisplayScene renderTrackDetails (final SelectedTrackSnapshot track, final Optional<DevicePageState.Selection> settings)
+    {
+        final var channel = new DevicePageState.Channel (track.exists (), track.channelId (), track.name (), track.trackType ().toUpperCase (Locale.ROOT), track.color (),
+            true, track.activated (), track.muted (), track.soloed (), track.recordArmed (), track.monitoring (),
+            track.monitorMode () == TrackMonitorMode.AUTO, track.groupExpanded (), 0, 0);
+        final var state = new DevicePageState (DevicePageState.Kind.TRACK_DETAILS, DevicePageState.Device.empty (), List.of (), channel, List.of (), List.of (), settings.orElseGet (DevicePageState.Selection::empty));
+        return render (DevicePageProjector.project (state, settings.isPresent ()));
+    }
 
     public static ControllerDisplayScene render (final DevicePageState state) { return render (DevicePageProjector.project (state)); }
 

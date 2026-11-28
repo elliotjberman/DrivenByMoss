@@ -11,8 +11,6 @@ package de.mossgrabers.framework.view;
  */
 public enum ColorSelectMode
 {
-    /** Select a track color. */
-    MODE_TRACK,
     /** Select a layer color. */
     MODE_LAYER,
     /** Select a clip color. */

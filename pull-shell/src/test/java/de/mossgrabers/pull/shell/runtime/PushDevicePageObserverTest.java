@@ -9,7 +9,6 @@ import de.mossgrabers.controller.ableton.push.mode.device.DeviceLayerMode;
 import de.mossgrabers.controller.ableton.push.mode.device.DeviceChainsMode;
 import de.mossgrabers.framework.daw.data.empty.EmptyParameter;
 import de.mossgrabers.controller.ableton.push.mode.device.DeviceParamsMode;
-import de.mossgrabers.controller.ableton.push.mode.track.TrackDetailsMode;
 import de.mossgrabers.framework.controller.ContinuousID;
 import de.mossgrabers.framework.controller.color.ColorEx;
 import de.mossgrabers.framework.controller.display.IGraphicDisplay;
@@ -21,7 +20,6 @@ import de.mossgrabers.framework.daw.data.bank.*;
 import de.mossgrabers.framework.daw.resource.ChannelType;
 import de.mossgrabers.framework.mode.Modes;
 import de.mossgrabers.framework.parameter.IParameter;
-import de.mossgrabers.framework.utils.ButtonEvent;
 import de.mossgrabers.pull.core.api.*;
 import org.junit.jupiter.api.Test;
 import java.util.ArrayList;
@@ -32,30 +30,6 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class PushDevicePageObserverTest
 {
-    @Test
-    void trackDetailsKeepCursorReadbackAndFrozenBankOrMasterActionIdentitySeparate ()
-    {
-        final Fixture fixture = new Fixture ();
-        final TrackDetailsMode mode = new TrackDetailsMode (fixture.surface, fixture.model);
-        fixture.activate (Modes.TRACK_DETAILS, mode);
-        assertEquals ("pinned-cursor", fixture.capture ().selectedChannel ().id ());
-        assertEquals ("visible-0", fixture.capture ().selection ().actionTargetId ());
-        mode.onFirstRow (2, ButtonEvent.UP);
-        assertEquals (List.of ("visible-0:mute"), fixture.requests);
-        assertFalse (fixture.capture ().selectedChannel ().muted (), "void toggle submission is not observed state");
-        assertFalse (fixture.capture ().channels ().get (0).muted ());
-        fixture.selectedMuted = true;
-        assertFalse (fixture.capture ().selectedChannel ().muted (), "the pinned cursor did not become the selected action target");
-        assertTrue (fixture.capture ().channels ().get (0).muted ());
-        fixture.cursorId = "visible-0";
-        assertTrue (fixture.capture ().selectedChannel ().muted ());
-        assertEquals (fixture.capture ().selectedChannel ().id (), fixture.capture ().selection ().actionTargetId ());
-        fixture.masterSelected = true;
-        assertEquals ("master", fixture.capture ().selection ().actionTargetId ());
-        mode.onFirstRow (2, ButtonEvent.UP);
-        assertEquals ("master:mute", fixture.requests.getLast ());
-    }
-
     @Test
     void deviceNamesAndBankOptionsAreRawBoundedObservations ()
     {
@@ -123,10 +97,6 @@ class PushDevicePageObserverTest
     private static final class Fixture
     {
         private long pageRevision;
-        private boolean cursorMuted;
-        private boolean selectedMuted;
-        private boolean masterSelected;
-        private String cursorId = "pinned-cursor";
         private boolean hasDrumPads;
         private final String longName = "A complete host parameter name that exceeds the old sixteen character abbreviation";
         private final List<String> requests = new ArrayList<> ();
@@ -136,7 +106,7 @@ class PushDevicePageObserverTest
         private final IParameterPageBank pages = proxy (IParameterPageBank.class, (method, args) -> switch (method) { case "getPageSize" -> 8; case "getItem" -> "Host page " + args[0]; case "getSelectedItemIndex" -> 2; default -> null; });
         private final IParameterBank trackParameters = this.parameters (this.trackParameter);
         private final ISendBank sends = proxy (ISendBank.class, (method, args) -> switch (method) { case "getPageSize" -> 8; case "getItem" -> this.send ((int) args[0]); default -> null; });
-        private final ICursorTrack cursor = proxy (ICursorTrack.class, (method, args) -> this.channel (this.cursorId, false, method, args));
+        private final ICursorTrack cursor = proxy (ICursorTrack.class, (method, args) -> this.channel ("pinned-cursor", false, method, args));
         private final ITrack[] tracks = new ITrack[8];
         private final ILayer[] layers = new ILayer[16];
         private final ITrackBank trackBank = proxy (ITrackBank.class, (method, args) -> switch (method) { case "getPageSize" -> 8; case "getItem" -> this.tracks[(int) args[0]]; case "getSelectedItem" -> Optional.of (this.tracks[0]); case "hasExistingItems" -> true; default -> null; });
@@ -152,7 +122,6 @@ class PushDevicePageObserverTest
         private final IModel model = proxy (IModel.class, (method, args) -> switch (method) {
             case "getValueChanger" -> this.changer; case "getColorManager" -> new PushColorManager (); case "getCurrentTrackBank", "getTrackBank" -> this.trackBank;
             case "getCursorTrack" -> this.cursor; case "getCursorDevice" -> this.device;
-            case "getMasterTrack" -> proxy (IMasterTrack.class, (name, values) -> "isSelected".equals (name) ? this.masterSelected : this.channel ("master", false, name, values));
             case "getTransport" -> proxy (ITransport.class, (name, values) -> null); default -> null;
         });
 
@@ -191,8 +160,6 @@ class PushDevicePageObserverTest
                 case "getColor" -> ColorEx.BLUE; case "isPinned" -> id.equals ("pinned-cursor"); case "isSelected" -> id.endsWith ("0");
                 case "getParameterBank" -> this.trackParameters; case "getSendBank" -> this.sends;
                 case "getVolumeParameter", "getPanParameter" -> this.trackParameter;
-                case "isMute" -> id.equals ("pinned-cursor") ? this.cursorMuted : id.equals ("visible-0") && this.selectedMuted;
-                case "toggleMute" -> { this.requests.add (id + ":mute"); yield null; }
                 default -> null;
             };
         }

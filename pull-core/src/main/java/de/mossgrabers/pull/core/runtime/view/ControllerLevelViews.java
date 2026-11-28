@@ -20,6 +20,7 @@ public final class ControllerLevelViews
     private final ButtonGestureConsumption buttonGestures = new ButtonGestureConsumption (java.util.Set.of (de.mossgrabers.pull.core.api.PushControlIds.button ("RECORD")));
     private final List<ControllerView> metronomePage;
     private final List<ControllerView> automationPage;
+    private final SelectedTrackBooleanToggles selectedTrackToggles = new SelectedTrackBooleanToggles ();
     private final ControllerView rawPitchBend = new RawPitchBendView ();
 
 
@@ -29,7 +30,6 @@ public final class ControllerLevelViews
         final AuthoritativeBooleanToggle<String> metronomeToggle = new AuthoritativeBooleanToggle<> ();
         final AutomationControlState automationState = new AutomationControlState ();
         final WorkspaceSelection checkedSelection = Objects.requireNonNull (selection, "selection");
-        final SelectedTrackBooleanToggles selectedTrackToggles = new SelectedTrackBooleanToggles ();
         this.noteViewController = new NoteViewControllerView (checkedSelection);
         this.metronomePage = List.of (new TransportSettingsPageView (false, automationState));
         this.automationPage = List.of (new TransportSettingsPageView (true, automationState));
@@ -88,6 +88,9 @@ public final class ControllerLevelViews
             views.add (Objects.requireNonNull (view, "workspaceView"));
         return List.copyOf (views);
     }
+
+
+    SelectedTrackBooleanToggles selectedTrackToggles () { return this.selectedTrackToggles; }
 
 
     public ButtonGestureConsumption buttonGestures ()

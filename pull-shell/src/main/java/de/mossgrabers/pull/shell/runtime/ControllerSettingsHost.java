@@ -18,14 +18,20 @@ import de.mossgrabers.pull.core.api.effect.SetControllerBooleanSettingEffect;
 import de.mossgrabers.pull.core.api.effect.SetControllerIntegerSettingEffect;
 import de.mossgrabers.pull.core.api.effect.SetControllerModeSettingEffect;
 
+import de.mossgrabers.framework.daw.DAWColor;
+import de.mossgrabers.pull.core.api.output.RgbColor;
+
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 import java.util.Objects;
 import java.util.function.Supplier;
 
 /** Mechanical access to installed preferences and the existing eight-send model cursor window. */
 final class ControllerSettingsHost
 {
+    private static final List<RgbColor> TRACK_PALETTE = Arrays.stream (DAWColor.values ())
+        .map (color -> SessionBankHost.toRgb (color.getColor ())).toList ();
     private final PushConfiguration configuration;
     private final IModel model;
     private final ModeManager modes;
@@ -46,7 +52,7 @@ final class ControllerSettingsHost
     {
         final SessionSettingsSnapshot session = new SessionSettingsSnapshot (true, this.configuration.isSelectClipOnLaunch (), this.configuration.getActionForRecArmedPad (), this.configuration.getNewClipLenghthInBeats (this.model.getTransport ().getQuartersPerMeasure ()), this.configuration.isDrawRecordStripe ());
         final RibbonSettingsSnapshot ribbon = new RibbonSettingsSnapshot (true, this.configuration.getRibbonMode (), this.configuration.getRibbonModeCCVal (), this.configuration.getRibbonNoteRepeat ());
-        return new ControllerSettingsSnapshot (true, this.configuration.isEnableVUMeters (), this.configuration.getGlobalMixMode ().name (), this.configuration.getMixSendOffset (), this.cursorSends (), this.configuration.isAccentActive (), this.configuration.getFixedAccentValue (), session, this.hardwareSettings (), ribbon, this.configuration.getParameterReturnMillis (), this.configuration.getParameterReturnCurve ());
+        return new ControllerSettingsSnapshot (true, this.configuration.isEnableVUMeters (), this.configuration.getGlobalMixMode ().name (), this.configuration.getMixSendOffset (), this.cursorSends (), this.configuration.isAccentActive (), this.configuration.getFixedAccentValue (), session, this.hardwareSettings (), ribbon, this.configuration.getParameterReturnMillis (), this.configuration.getParameterReturnCurve (), TRACK_PALETTE);
     }
 
     private ControllerHardwareSettingsSnapshot hardwareSettings ()

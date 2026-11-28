@@ -1,6 +1,6 @@
 # Pull architecture
 
-Working source: Core API 59, checkpoint schema 6, Bitwig API 25. Migration is incomplete:
+Working source: Core API 61, checkpoint schema 6, Bitwig API 25. Migration is incomplete:
 core owns ordinary Push display pages and migrated controls; the inventory below names the
 remaining shell handlers. The optional Clip piano roll is deferred unchanged.
 
@@ -42,8 +42,8 @@ API 54 adds bounded raw page observations and moves remaining ordinary page draw
 components. Its matching shell was installed and restarted; the [display cutover validation](docs/migrations/ui-library-completion.md#validation)
 records exact build identities, passed page checks and remaining live coverage. The
 [Session smoke record](docs/migrations/session-core-live-smoke.md) and [Control Return](docs/control-return.md)
-retain their separate scoped evidence. Physical Color drawing and selection are deferred together and
-retain their existing implementation; see the [handoff TODO](docs/migrations/ui-and-editing-handoff.md).
+retain their separate scoped evidence. See the [handoff TODO](docs/migrations/ui-and-editing-handoff.md)
+for the deferred Layer and Clip Color migration.
 
 Host acknowledgements, retained note-copy targets and held-edit cancellation extend execution,
 observation and lifecycle safety beneath unchanged legacy gestures. Core API 56 and Bitwig API 25
@@ -124,10 +124,11 @@ selection and note values come from host read-back; note observation is separate
 editor's optimistic working copy. See the
 [display cutover audit](docs/migrations/ui-library-completion.md) for bounds and the piano-roll deferral.
 
-Track Details observes the selected bank track or Master's `actionTargetId` separately from the
-cursor used for display. Missing or unequal identities show “Waiting for track target...” instead
-of details for a different target. Its frozen physical lights still read the cursor, including
-when pinned; reconciling those lights belongs to the remaining control migration.
+Track Details renders and controls the private selected track. Unavailable selection clears track
+action lights and disarms track edits. The track Color picker owns the full grid, waits for native
+note silence to be observed, preserves the active Session bank, and cancels when the selected track
+changes. Its bounded palette uses the existing Bitwig colors. MIDI Edit Channel and the separate
+cursor-pin control remain frozen.
 
 See [views](docs/views-api-design.md) for authoring and [interaction lifecycle](docs/interaction-lifecycle.md)
 for target/cleanup contracts. Native `NoteInput`, command arbitration and learned hardware actions
@@ -142,8 +143,9 @@ are separate paths. The shared lifecycle does not make unmigrated shell handlers
 | Drum / selected Note | Core applicability, Note/Layout, playable-pad pressure/lights, rates/roll, fills, octave/native maps and raw strip policy within installed geometry. |
 | Session | Core grid, scene keys, bank/page/octave navigation, Stop chords, modifiers, create/record/copy/browse and observed blinking lights. Within the Session navigation slice, legacy parameter pages retain horizontal parameter navigation. |
 | Device/Chains, layers/drum-pad mix, Crossfade, Note and Groove parameters | Core owns encoder actions, modifiers, reset and parameter feedback through named targets and the shared gesture/Snapback lifecycle. Distinct menu rows, navigation, feature toggles and their lights remain frozen. |
-| Browser, Scales/Layout, Repeat, Fixed Length, Add Track, Track/Layer Details, Clip/Quantize | Core components render ordinary displays from raw observations; remaining actions and hardware lights are frozen stable behavior. |
-| Color chooser | Physical pad drawing, target selection and click/return remain unchanged in the stable implementation; migration is explicitly deferred. |
+| Browser, Scales/Layout, Repeat, Fixed Length, Add Track, Layer Details, Clip/Quantize | Core components render ordinary displays from raw observations; remaining actions and hardware lights are frozen stable behavior. |
+| Track Details | Core selected-track switches, lights, display and track Color. Cursor pin and MIDI Edit Channel retain their existing controller-setting bindings. |
+| Layer and Clip Color | Physical pad drawing, target selection and click/return remain frozen. |
 | Optional Clip piano roll | Specialized rendering is deferred unchanged. |
 | Clip/note editing gestures, clip length, Chords/Piano/Program Change, sequencers, Raindrops and alternate drum layouts | Remaining stable musical/editing controls and non-page feedback; core Note/Layout selection does not migrate the selected implementation. |
 | Global knobs and standalone commands | Stable Tempo/Master/play-position variants and touch notifications; New, Duplicate, Delete, Double, Quantize, Convert and footswitch commands. Core handling of a modifier chord does not migrate its standalone command. |

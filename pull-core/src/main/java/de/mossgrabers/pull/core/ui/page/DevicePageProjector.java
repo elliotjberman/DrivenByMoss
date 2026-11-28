@@ -25,6 +25,11 @@ public final class DevicePageProjector
 
     public static DevicePagePresentation project (final DevicePageState state)
     {
+        return project (state, true);
+    }
+
+    static DevicePagePresentation project (final DevicePageState state, final boolean trackSettingsObserved)
+    {
         final List<ChoiceCell> upper = new ArrayList<> (Collections.nCopies (8, choice ("", false)));
         final List<ChoiceCell> lower = new ArrayList<> (Collections.nCopies (8, choice ("", false)));
         final List<TrackFooterPresentation.Cell> footer = new ArrayList<> (8);
@@ -39,7 +44,6 @@ public final class DevicePageProjector
             final Channel channel = state.selectedChannel ();
             final boolean track = state.kind () == Kind.TRACK_DETAILS;
             if (!channel.exists ()) message = track ? "Please select a track..." : "Please select a layer...";
-            else if (track && (channel.id ().isBlank () || !channel.id ().equals (selection.actionTargetId ()))) message = "Waiting for track target...";
             else
             {
                 heading = (track ? trackType (channel.type ()) + " Track: " : "Layer: ") + channel.name ();
@@ -51,9 +55,12 @@ public final class DevicePageProjector
                     option (lower, toggles, 1, "Rec Arm", channel.armed ());
                     option (lower, toggles, 4, "Monitor", channel.monitor ());
                     option (lower, toggles, 5, "Auto Monitor", channel.autoMonitor ());
-                    option (lower, toggles, 6, "Pin Track", selection.trackPinned ());
-                    upper.set (5, choice ("MIDI Edit Channel", false));
-                    upper.set (7, choice (Integer.toString (selection.midiEditChannel () + 1), false));
+                    if (trackSettingsObserved)
+                    {
+                        option (lower, toggles, 6, "Pin Track", selection.trackPinned ());
+                        upper.set (5, choice ("MIDI Edit Channel", false));
+                        upper.set (7, choice (Integer.toString (selection.midiEditChannel () + 1), false));
+                    }
                 }
                 else if (selection.drumPadBank ())
                 {

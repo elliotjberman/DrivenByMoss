@@ -92,6 +92,7 @@ import de.mossgrabers.pull.core.api.effect.SetNoteViewPreferenceEffect;
 import de.mossgrabers.pull.core.api.effect.SetParameterValueEffect;
 import de.mossgrabers.pull.core.api.effect.SetSelectedTrackBooleanEffect;
 import de.mossgrabers.pull.core.api.effect.SetSelectedTrackMonitorEffect;
+import de.mossgrabers.pull.core.api.effect.SetSelectedTrackColorEffect;
 import de.mossgrabers.pull.core.api.effect.SetSelectedTrackValueEffect;
 import de.mossgrabers.pull.core.api.effect.SetTransportStateEffect;
 import de.mossgrabers.pull.core.api.effect.SetTransportValueEffect;
@@ -630,6 +631,11 @@ final class BoundedControllerBridge implements ControllerBridge
             this.requireSelectedTarget (setBoolean.targetGeneration (), setBoolean.channelId ());
             return new PreparedSelectedBoolean (setBoolean.targetGeneration (), setBoolean.channelId (), setBoolean.property (), setBoolean.enabled ());
         }
+        if (effect instanceof final SetSelectedTrackColorEffect color)
+        {
+            this.requireSelectedTarget (color.targetGeneration (), color.channelId ());
+            return new PreparedSelectedColor (color);
+        }
         if (effect instanceof final SetSelectedTrackMonitorEffect setMonitor)
         {
             this.requireSelectedTarget (setMonitor.targetGeneration (), setMonitor.channelId ());
@@ -840,6 +846,12 @@ final class BoundedControllerBridge implements ControllerBridge
             this.applyTransportValue (value);
         else if (action instanceof final PreparedSelectedBoolean state)
             this.applySelectedBoolean (state);
+        else if (action instanceof final PreparedSelectedColor prepared)
+        {
+            final SetSelectedTrackColorEffect color = prepared.effect ();
+            if (this.selectedTargetIsCurrent (color.targetGeneration (), color.channelId ()))
+                this.selectedTarget.setColor (color.color ().red () / 255.0f, color.color ().green () / 255.0f, color.color ().blue () / 255.0f);
+        }
         else if (action instanceof final PreparedSelectedMonitor monitor)
             this.applySelectedMonitor (monitor);
         else if (action instanceof final PreparedSelectedValue value)
@@ -1481,7 +1493,8 @@ final class BoundedControllerBridge implements ControllerBridge
             selected.clipPlaying (),
             selected.volume (),
             selected.pan (),
-            toRgb (selected.colorRed (), selected.colorGreen (), selected.colorBlue ()));
+            toRgb (selected.colorRed (), selected.colorGreen (), selected.colorBlue ()),
+            selected.monitoring ());
     }
 
 
@@ -1625,6 +1638,9 @@ final class BoundedControllerBridge implements ControllerBridge
     private record PreparedSelectedBoolean (long generation, String channelID, SelectedTrackBoolean property, boolean enabled) implements ControllerBridge.PreparedAction
     {
     }
+
+
+    private record PreparedSelectedColor (SetSelectedTrackColorEffect effect) implements ControllerBridge.PreparedAction { }
 
 
     private record PreparedSelectedMonitor (long generation, String channelID, TrackMonitorMode mode) implements ControllerBridge.PreparedAction

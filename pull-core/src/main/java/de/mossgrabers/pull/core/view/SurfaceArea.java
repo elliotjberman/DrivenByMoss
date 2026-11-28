@@ -39,6 +39,9 @@ public enum SurfaceArea
     SOFT_KEYS_UPPER (range (ElementType.BUTTON, 108, 8), buttonControls ("ROW2_", 1, 8), Set.of (InputKind.BUTTON)),
     /** Eight buttons below the display. */
     SOFT_KEYS_LOWER (range (ElementType.BUTTON, 100, 8), buttonControls ("ROW1_", 1, 8), Set.of (InputKind.BUTTON)),
+    /** Track Details track actions. The seventh soft key is the frozen cursor-pin setting. */
+    TRACK_DETAILS_ACTIONS (union (range (ElementType.BUTTON, 100, 6), range (ElementType.BUTTON, 107, 1)),
+        union (buttonControls ("ROW1_", 1, 6), buttonControls ("ROW1_", 8, 1)), Set.of (InputKind.BUTTON)),
     /** Upper four rows of the pad grid. */
     GRID_UPPER (gridRectangle (0, 4, 8, 4), gridControls (0, 4, 8, 4), Set.of (InputKind.PAD, InputKind.POLY_PRESSURE)),
     /** Pad press/release edges for the upper four grid rows. */
@@ -262,10 +265,10 @@ public enum SurfaceArea
 
 
     @SafeVarargs
-    private static Set<HardwareElement> union (final Set<HardwareElement>... sets)
+    private static <T> Set<T> union (final Set<T>... sets)
     {
-        final Set<HardwareElement> elements = new LinkedHashSet<> ();
-        for (final Set<HardwareElement> set: sets)
+        final Set<T> elements = new LinkedHashSet<> ();
+        for (final Set<T> set: sets)
             elements.addAll (set);
         return elements;
     }

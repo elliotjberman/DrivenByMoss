@@ -24,6 +24,7 @@ import java.util.Objects;
  * @param groupExpanded True if the group is expanded
  * @param activated True if the track is activated
  * @param armed True if the track is armed
+ * @param monitoring Observed input monitoring state
  * @param monitorMode Track monitor mode
  * @param muted True if the track is muted
  * @param soloed True if the track is soloed
@@ -33,8 +34,12 @@ import java.util.Objects;
  * @param volume Normalized track volume
  * @param pan Normalized track pan, with 0.5 at center
  */
-public record SelectedTrackNoteTargetSnapshot (long generation, String trackID, boolean exists, String name, double colorRed, double colorGreen, double colorBlue, String trackType, int position, boolean canHoldNotes, boolean canHoldAudio, boolean group, boolean groupExpanded, boolean activated, boolean armed, SelectedTrackMonitorMode monitorMode, boolean muted, boolean soloed, boolean mutedBySolo, boolean clipPlaying, boolean stopped, double volume, double pan)
+public record SelectedTrackNoteTargetSnapshot (long generation, String trackID, boolean exists, String name, double colorRed, double colorGreen, double colorBlue, String trackType, int position, boolean canHoldNotes, boolean canHoldAudio, boolean group, boolean groupExpanded, boolean activated, boolean armed, SelectedTrackMonitorMode monitorMode, boolean muted, boolean soloed, boolean mutedBySolo, boolean clipPlaying, boolean stopped, double volume, double pan, boolean monitoring)
 {
+    public SelectedTrackNoteTargetSnapshot (long generation, String trackID, boolean exists, String name, double colorRed, double colorGreen, double colorBlue, String trackType, int position, boolean canHoldNotes, boolean canHoldAudio, boolean group, boolean groupExpanded, boolean activated, boolean armed, SelectedTrackMonitorMode monitorMode, boolean muted, boolean soloed, boolean mutedBySolo, boolean clipPlaying, boolean stopped, double volume, double pan)
+    {
+        this (generation, trackID, exists, name, colorRed, colorGreen, colorBlue, trackType, position, canHoldNotes, canHoldAudio, group, groupExpanded, activated, armed, monitorMode, muted, soloed, mutedBySolo, clipPlaying, stopped, volume, pan, monitorMode == SelectedTrackMonitorMode.ON);
+    }
     /**
      * Validate snapshot values.
      */

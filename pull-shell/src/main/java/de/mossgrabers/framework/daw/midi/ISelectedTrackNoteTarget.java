@@ -113,6 +113,10 @@ public interface ISelectedTrackNoteTarget
     void setMonitorMode (SelectedTrackMonitorMode mode);
 
 
+    /** Set normalized RGB values on the private selected target. */
+    void setColor (float red, float green, float blue);
+
+
     /**
      * Set whether the selected target is muted.
      *
