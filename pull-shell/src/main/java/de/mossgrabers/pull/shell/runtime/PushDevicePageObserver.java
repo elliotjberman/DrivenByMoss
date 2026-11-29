@@ -35,6 +35,12 @@ public final class PushDevicePageObserver
         final Modes modeId = surface.getModeManager ().getActiveID ();
         final Kind kind = kind (mode, modeId);
         if (kind == Kind.NONE) return DevicePageState.empty ();
+        if (kind == Kind.TRACK_DETAILS)
+        {
+            final Selection settings = new Selection (false, false, false, true, 0, 0, 0, false, false,
+                model.getCursorTrack ().isPinned (), surface.getConfiguration ().getMidiEditChannel ());
+            return new DevicePageState (kind, Device.empty (), List.of (), Channel.empty (), List.of (), List.of (), settings);
+        }
         final boolean layer = mode instanceof DeviceLayerMode || mode instanceof DeviceLayerDetailsMode;
         final IBank<?> bank = layer ? mode.getBank () : model.getCurrentTrackBank ();
         final ICursorDevice cursor = model.getCursorDevice ();
@@ -49,13 +55,11 @@ public final class PushDevicePageObserver
             channels.add (channel (bank.getItem (offset + index) instanceof IChannel value ? value : null, model, surface));
         final List<Parameter> parameters = new ArrayList<> (8);
         final boolean deviceFamily = mode instanceof DeviceParamsMode || mode instanceof DeviceLayerMode;
-        final IChannel actionTarget = kind == Kind.TRACK_DETAILS ? model.getMasterTrack ().isSelected () ? model.getMasterTrack () : selected instanceof IChannel channel ? channel : null : null;
         final Selection selection = new Selection (mode instanceof DeviceParamsMode params && params.isShowDevices (),
             drum, bank.hasExistingItems (), aligned, offset,
             kind == Kind.LAYER_SEND ? modeId.ordinal () - Modes.DEVICE_LAYER_SEND1.ordinal () : 0,
             surface.getConfiguration ().getMixSendOffset (), surface.isShiftPressed (), mode.isKnobTouched (7),
-            model.getCursorTrack ().isPinned (), surface.getConfiguration ().getMidiEditChannel (),
-            actionTarget == null || !actionTarget.doesExist () ? "" : text (actionTarget.getChannelID ()));
+            model.getCursorTrack ().isPinned (), surface.getConfiguration ().getMidiEditChannel ());
         return new DevicePageState (kind, deviceFamily ? device (cursor) : Device.empty (), channels,
             channel (selectedChannel, model, surface), parameters, sends (layer ? bank : null, selectedChannel), selection);
     }

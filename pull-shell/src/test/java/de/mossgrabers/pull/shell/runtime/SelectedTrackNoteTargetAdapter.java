@@ -85,6 +85,13 @@ abstract class SelectedTrackNoteTargetAdapter implements ISelectedTrackNoteTarge
 
 
     @Override
+    public void setColor (final float red, final float green, final float blue)
+    {
+        // Inert by default.
+    }
+
+
+    @Override
     public void setMonitorMode (final SelectedTrackMonitorMode mode)
     {
         // Inert by default.

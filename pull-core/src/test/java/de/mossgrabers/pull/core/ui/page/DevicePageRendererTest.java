@@ -26,7 +26,7 @@ class DevicePageRendererTest
     {
         final var original = DevicePageGallery.sample (Kind.LAYER_SEND);
         assertEquals ("Up", DevicePageProjector.project (original).upper ().get (7).label ());
-        final var touch = new Selection (false, true, true, true, 8, 3, 0, false, true, false, 0, "");
+        final var touch = new Selection (false, true, true, true, 8, 3, 0, false, true, false, 0);
         final var touched = new DevicePageState (original.kind (), original.device (), original.channels (), original.selectedChannel (), original.parameters (), original.sends (), touch);
         final var page = DevicePageProjector.project (touched);
         assertEquals ("Echo", page.upper ().get (7).label ()); assertTrue (page.upper ().get (7).selected ());
@@ -34,20 +34,20 @@ class DevicePageRendererTest
     }
 
     @Test
-    void detailFlagsRequireTheCursorAndFrozenActionTargetToAgree ()
+    void detailsReadOneTrackAndPromptWhenNoneExists ()
     {
         final var original = DevicePageGallery.sample (Kind.TRACK_DETAILS);
-        final var target = new Channel (true, original.selection ().actionTargetId (), "Observed owner", "AUDIO", original.selectedChannel ().color (), false, false, true, false, false, true, false, false, 0, 0);
+        final var target = new Channel (true, "selected-track", "Observed owner", "AUDIO", original.selectedChannel ().color (), false, false, true, false, false, true, false, false, 0, 0);
         final var state = new DevicePageState (Kind.TRACK_DETAILS, Device.empty (), original.channels (), target, List.of (), List.of (), original.selection ());
         final var page = DevicePageProjector.project (state);
         assertEquals ("Audio Track: Observed owner", page.heading ());
         assertFalse (page.lower ().get (0).selected ()); assertTrue (page.lower ().get (2).selected ());
         assertTrue (page.lower ().get (4).selected ()); assertTrue (page.footer ().cells ().isEmpty ());
-        final var mismatch = DevicePageGallery.examples ().stream ().filter (example -> example.id ().equals ("track-details-target-mismatch")).findFirst ().orElseThrow ();
-        final var hidden = DevicePageProjector.project (mismatch.state ());
+        final var unavailable = DevicePageGallery.examples ().stream ().filter (example -> example.id ().equals ("track-details-no-selection")).findFirst ().orElseThrow ();
+        final var hidden = DevicePageProjector.project (unavailable.state ());
         assertTrue (hidden.heading ().isEmpty ()); assertTrue (hidden.toggles ().isEmpty ());
         assertTrue (hidden.lower ().stream ().allMatch (choice -> choice.label ().isEmpty ()));
-        assertEquals ("Waiting for track target...", hidden.message ());
+        assertEquals ("Please select a track...", hidden.message ());
     }
 
     @Test

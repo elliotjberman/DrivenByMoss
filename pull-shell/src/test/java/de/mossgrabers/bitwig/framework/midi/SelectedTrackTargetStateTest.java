@@ -57,6 +57,7 @@ class SelectedTrackTargetStateTest
         final AtomicBoolean expanded = new AtomicBoolean (true);
         final AtomicBoolean activated = new AtomicBoolean (true);
         final AtomicBoolean armed = new AtomicBoolean (false);
+        final AtomicBoolean monitoring = new AtomicBoolean (true);
         final AtomicReference<String> monitorMode = new AtomicReference<> ("AUTO");
         final AtomicBoolean muted = new AtomicBoolean (false);
         final AtomicBoolean soloed = new AtomicBoolean (true);
@@ -106,6 +107,7 @@ class SelectedTrackTargetStateTest
                 case "isActivated" -> booleanValue (SettableBooleanValue.class, activated);
                 case "arm" -> booleanValue (SettableBooleanValue.class, armed);
                 case "monitorMode" -> enumValue (monitorMode);
+                case "isMonitoring" -> booleanValue (BooleanValue.class, monitoring);
                 case "mute" -> booleanValue (SettableBooleanValue.class, muted);
                 case "solo" -> booleanValue (SoloValue.class, soloed);
                 case "isMutedBySolo" -> booleanValue (BooleanValue.class, mutedBySolo);
@@ -149,6 +151,7 @@ class SelectedTrackTargetStateTest
         assertTrue (snapshot.activated ());
         assertFalse (snapshot.armed ());
         assertEquals (SelectedTrackMonitorMode.AUTO, snapshot.monitorMode ());
+        assertTrue (snapshot.monitoring ());
         assertFalse (snapshot.muted ());
         assertTrue (snapshot.soloed ());
         assertFalse (snapshot.mutedBySolo ());

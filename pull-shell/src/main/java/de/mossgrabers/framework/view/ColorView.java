@@ -14,8 +14,6 @@ import de.mossgrabers.framework.daw.DAWColor;
 import de.mossgrabers.framework.daw.IModel;
 import de.mossgrabers.framework.daw.clip.IClip;
 import de.mossgrabers.framework.daw.data.ILayer;
-import de.mossgrabers.framework.daw.data.IMasterTrack;
-import de.mossgrabers.framework.daw.data.ITrack;
 import de.mossgrabers.framework.daw.data.bank.IBank;
 import de.mossgrabers.framework.featuregroup.AbstractFeatureGroup;
 import de.mossgrabers.framework.featuregroup.AbstractView;
@@ -26,9 +24,7 @@ import java.util.Optional;
 
 
 /**
- * The Color view. Presents all DAW colors for selection. Depending on the mode it is applied to the
- * cursor track, layer or clip. If the colors do not fit on the grid it is paged into several color
- * pages which can be changed via the setPage method.
+ * Presents the DAW colors for the selected layer or clip.
  *
  * @param <S> The type of the control surface
  * @param <C> The type of the configuration
@@ -38,8 +34,6 @@ import java.util.Optional;
 public class ColorView<S extends IControlSurface<C>, C extends Configuration> extends AbstractView<S, C>
 {
     private final int       pageSize;
-    private final int       pages;
-    private int             page = 0;
     private ColorSelectMode mode;
 
 
@@ -53,13 +47,10 @@ public class ColorView<S extends IControlSurface<C>, C extends Configuration> ex
     {
         super ("Color", surface, model);
 
-        this.mode = ColorSelectMode.MODE_TRACK;
+        this.mode = ColorSelectMode.MODE_LAYER;
 
         final IPadGrid padGrid = this.surface.getPadGrid ();
         this.pageSize = padGrid.getCols () * padGrid.getRows ();
-
-        final DAWColor [] dawColors = DAWColor.values ();
-        this.pages = 1 + (dawColors.length - 1) / this.pageSize;
     }
 
 
@@ -74,17 +65,6 @@ public class ColorView<S extends IControlSurface<C>, C extends Configuration> ex
     }
 
 
-    /**
-     * Select the currently active color page.
-     *
-     * @param page The page index to set
-     */
-    public void setPage (final int page)
-    {
-        this.page = Math.max (0, Math.min (page, this.pages - 1));
-    }
-
-
     // TODO(UI migration): Move Color drawing and selection together after the Note/Drum route
     // handoff supports native-note suppression and exact return; keep this behavior unchanged.
     /** {@inheritDoc} */
@@ -93,11 +73,9 @@ public class ColorView<S extends IControlSurface<C>, C extends Configuration> ex
     {
         final IPadGrid padGrid = this.surface.getPadGrid ();
         final DAWColor [] dawColors = DAWColor.values ();
-        final int offset = this.page * this.pageSize;
         for (int i = 0; i < this.pageSize; i++)
         {
-            final int index = offset + i;
-            padGrid.light (36 + i, index < dawColors.length ? dawColors[index].name () : IPadGrid.GRID_OFF);
+            padGrid.light (36 + i, i < dawColors.length ? dawColors[i].name () : IPadGrid.GRID_OFF);
         }
     }
 
@@ -109,8 +87,7 @@ public class ColorView<S extends IControlSurface<C>, C extends Configuration> ex
         if (velocity > 0)
             return;
 
-        final int offset = this.page * this.pageSize;
-        final int color = offset + note - 36;
+        final int color = note - 36;
 
         final DAWColor [] dawColors = DAWColor.values ();
         if (color < dawColors.length)
@@ -118,18 +95,6 @@ public class ColorView<S extends IControlSurface<C>, C extends Configuration> ex
             final ColorEx entry = dawColors[color].getColor ();
             switch (this.mode)
             {
-                case MODE_TRACK:
-                    final ITrack cursorTrack = this.model.getCursorTrack ();
-                    if (cursorTrack.doesExist ())
-                        cursorTrack.setColor (entry);
-                    else
-                    {
-                        final IMasterTrack master = this.model.getMasterTrack ();
-                        if (master.isSelected ())
-                            master.setColor (entry);
-                    }
-                    break;
-
                 case MODE_LAYER:
                     final IBank<? extends ILayer> layerBank = this.getLayerBank ();
                     final Optional<?> selectedItem = layerBank.getSelectedItem ();

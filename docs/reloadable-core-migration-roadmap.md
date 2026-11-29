@@ -13,8 +13,8 @@ for each complete behavior slice.
 - [x] Device remote encoders/touches and display through retained device/page targets ([scoped live validation](track-cursor-pool/README.md#verification-and-next-acceptance)).
 - [ ] Remaining Device menu/navigation lights and chain/layer controls/providers with verified target identities.
 - [ ] Browser filtering/results/audition/operations; navigation lifecycle is already core-owned.
-- [ ] Crossfade and Track/Layer Details actions, including exact targets and return.
-- [ ] Color pad drawing and selection together; deferred unchanged under the [handoff TODO](migrations/ui-and-editing-handoff.md).
+- [ ] Crossfade and Layer Details actions, including exact targets and return.
+- [ ] Layer and Clip Color pad drawing and selection together; deferred under the [handoff TODO](migrations/ui-and-editing-handoff.md).
 - [ ] Scales/Layout, Repeat, Fixed Length, remaining physical Ribbon behavior and remaining musical layouts.
 - [ ] Clip/note/sequencer editing and scene/clip-length workflows, including Chords/Piano/Program
       Change, Raindrops and alternate drum layouts.
@@ -57,11 +57,10 @@ callbacks. [Target identity and removal criteria](findings/parameter-target-prox
 
 Crossfade/MIDI-channel controls historically step per callback. Summed motion loses count and
 ordering at clamps (`+1,-1` may differ from zero); resolve the input contract or explicitly change
-behavior. Details need monitoring state separately from mode, absolute writes, pinning and MIDI
-edit-channel read-back. Track Details display now waits when its observed bank/Master action target
-is missing or differs from the cursor; frozen physical lights still read that cursor, and touches
-remain intentionally inert. Color drawing and selection remain unchanged until its target-bound
-grid, Note/Drum transition, native-note suppression and exact return can migrate together.
+behavior. Track Details track actions and feedback now use the private selected-track identity.
+Pinning and MIDI Edit Channel remain separate controller settings on that page. Layer and Clip
+Color still require a target-bound grid, Note/Drum transition, native-note suppression and exact
+return.
 
 Browser display uses bounded filters/results/selection; its action migration still needs primitive
 operations with an exact insertion or replacement destination. Reuse existing entry/return

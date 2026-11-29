@@ -22,6 +22,7 @@ import java.util.Objects;
  * @param canHoldAudio True when the target can contain audio
  * @param activated Track activation state
  * @param recordArmed Record-arm state
+ * @param monitoring Observed input monitoring state
  * @param monitorMode Monitoring mode
  * @param muted Mute state
  * @param soloed Solo state
@@ -31,8 +32,12 @@ import java.util.Objects;
  * @param pan Normalized pan in {@code [0, 1]}
  * @param color Track color
  */
-public record SelectedTrackSnapshot (long generation, String channelId, String name, int position, String trackType, boolean exists, boolean group, boolean groupExpanded, boolean canHoldNotes, boolean canHoldAudio, boolean activated, boolean recordArmed, TrackMonitorMode monitorMode, boolean muted, boolean soloed, boolean mutedBySolo, boolean clipPlaying, double volume, double pan, RgbColor color)
+public record SelectedTrackSnapshot (long generation, String channelId, String name, int position, String trackType, boolean exists, boolean group, boolean groupExpanded, boolean canHoldNotes, boolean canHoldAudio, boolean activated, boolean recordArmed, TrackMonitorMode monitorMode, boolean muted, boolean soloed, boolean mutedBySolo, boolean clipPlaying, double volume, double pan, RgbColor color, boolean monitoring)
 {
+    public SelectedTrackSnapshot (long generation, String channelId, String name, int position, String trackType, boolean exists, boolean group, boolean groupExpanded, boolean canHoldNotes, boolean canHoldAudio, boolean activated, boolean recordArmed, TrackMonitorMode monitorMode, boolean muted, boolean soloed, boolean mutedBySolo, boolean clipPlaying, double volume, double pan, RgbColor color)
+    {
+        this (generation, channelId, name, position, trackType, exists, group, groupExpanded, canHoldNotes, canHoldAudio, activated, recordArmed, monitorMode, muted, soloed, mutedBySolo, clipPlaying, volume, pan, color, monitorMode == TrackMonitorMode.ON);
+    }
     private static final SelectedTrackSnapshot EMPTY = new SelectedTrackSnapshot (0, "", "", -1, "", false, false, false, false, false, false, false, TrackMonitorMode.OFF, false, false, false, false, 0, 0, new RgbColor (0, 0, 0));
 
 

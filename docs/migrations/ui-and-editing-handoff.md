@@ -9,16 +9,16 @@ for each remaining complete behavior slice.
 
 The specialized Clip piano roll remains unchanged. TODO: Elliot never used this so deferring how to migrate it to the new framework
 
-Physical Color pad drawing and selection remain unchanged in the existing implementation.
-TODO: migrate Color pad drawing/selection together once Note/Drum→Color native-note suppression and exact return handoff can be owned.
+Track Color uses the selected track and waits for native note silence before accepting pads.
+Layer and Clip Color still use their frozen picker.
 
 ## Work to migrate
 
 | Family | Include | Prerequisite |
 | --- | --- | --- |
 | Browser | Filter/result actions, selection, audition, commit/cancel; reuse `BrowserPageNavigation`. Display already uses shared lists. | Bounded operations with exact insertion/replacement destination; display observations grant no actuator authority. |
-| Settings/pages | Scales/Layout, Repeat, Fixed Length, physical Ribbon behavior, Crossfade and Track/Layer Details actions/providers/lights. Ordinary displays already use core components. | Missing state/effects and exact targets from the roadmap. Persistence may remain mechanical in shell. |
-| Color | Deferred together: pad drawing, target selection, grid workflow, confirm/cancel and exact return. Existing behavior stays unchanged. | Target alignment, Note/Drum→Color handoff and native-note suppression; exclusive command ownership does not silence `NoteInput`. |
+| Settings/pages | Scales/Layout, Repeat, Fixed Length, physical Ribbon behavior, Crossfade and Layer Details actions/providers/lights. Ordinary displays already use core components. | Missing state/effects and exact targets from the roadmap. Persistence may remain mechanical in shell. |
+| Layer and Clip Color | Deferred together: pad drawing, target selection, grid workflow, confirm/cancel and exact return. Existing behavior stays unchanged. | Target alignment, Note/Drum→Color handoff and native-note suppression; exclusive command ownership does not silence `NoteInput`. |
 | Musical layouts/editing | Note/Clip and melodic/polyphonic/Drum sequencer gestures; paging, selections, edits, playing feedback, pressure, scenes and clip length. | Exact identities and reusable edits over bounded windows. Ordinary Note display already reads host values separately from the optimistic legacy working copy. |
 
 Crossfade/MIDI-channel callback count and clamp order cannot be recovered from summed motion.

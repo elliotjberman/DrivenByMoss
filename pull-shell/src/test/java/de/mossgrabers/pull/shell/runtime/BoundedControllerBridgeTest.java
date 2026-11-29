@@ -68,6 +68,7 @@ import de.mossgrabers.pull.core.api.ParameterBankId;
 import de.mossgrabers.pull.core.api.ParameterTargetRef;
 import de.mossgrabers.pull.core.api.PushControlIds;
 import de.mossgrabers.pull.core.api.SessionBankShape;
+import de.mossgrabers.pull.core.api.effect.SetSelectedTrackColorEffect;
 import de.mossgrabers.pull.core.api.effect.SelectDrumPadEffect;
 import de.mossgrabers.pull.core.api.effect.TapTempoEffect;
 import de.mossgrabers.pull.core.api.effect.ProjectHistoryEffect;
@@ -89,6 +90,7 @@ import de.mossgrabers.pull.core.api.effect.SetSelectedTrackBooleanEffect;
 import de.mossgrabers.pull.core.api.effect.SetParameterValueEffect;
 import de.mossgrabers.pull.core.api.effect.SetTransportStateEffect;
 import de.mossgrabers.pull.core.api.effect.TransportState;
+import de.mossgrabers.pull.core.api.output.RgbColor;
 
 import org.junit.jupiter.api.Test;
 
@@ -332,6 +334,30 @@ class BoundedControllerBridgeTest
         fixture.bridge.applyControllerState (fixture.bridge.prepareControllerState (upper));
         fixture.bridge.refresh (6, subscriptions (BridgeSubscription.SESSION_BANK), DesiredParameterBanks.empty ());
         assertEquals (originalGeneration + 1, fixture.bridge.snapshot ().sessionBank ().generation ());
+    }
+
+
+    @Test
+    void trackColorWritesOnlyTheStillSelectedTrackAndReflectsLaterReadback ()
+    {
+        final BridgeFixture fixture = new BridgeFixture ();
+        final var subscriptions = subscriptions (BridgeSubscription.SELECTED_TRACK);
+        final var color = new RgbColor (31, 145, 210);
+        fixture.bridge.refresh (1, subscriptions, DesiredParameterBanks.empty ());
+        final var stale = fixture.bridge.prepare (new SetSelectedTrackColorEffect (1, "track-a", color));
+        fixture.selected.switchTo (2, "track-b");
+        fixture.bridge.apply (stale);
+        assertTrue (fixture.selected.colorWrites.isEmpty ());
+
+        fixture.bridge.refresh (2, subscriptions, DesiredParameterBanks.empty ());
+        final var original = fixture.bridge.snapshot ().selectedTrack ().color ();
+        fixture.bridge.apply (fixture.bridge.prepare (new SetSelectedTrackColorEffect (2, "track-b", color)));
+        assertEquals (List.of ("track-b:" + color), fixture.selected.colorWrites);
+        assertEquals (original, fixture.bridge.snapshot ().selectedTrack ().color ());
+
+        fixture.selected.observedColor = color;
+        fixture.bridge.refresh (3, subscriptions, DesiredParameterBanks.empty ());
+        assertEquals (color, fixture.bridge.snapshot ().selectedTrack ().color ());
     }
 
 
@@ -1911,6 +1937,15 @@ class BoundedControllerBridgeTest
 
     private static final class MutableSelectedTarget extends SelectedTrackNoteTargetAdapter
     {
+        private final List<String> colorWrites = new ArrayList<> ();
+        private RgbColor observedColor = new RgbColor (204, 51, 26);
+
+        @Override
+        public void setColor (final float red, final float green, final float blue)
+        {
+            this.colorWrites.add (this.channelID + ":" + new RgbColor (Math.round (red * 255), Math.round (green * 255), Math.round (blue * 255)));
+        }
+
         private boolean armed;
         private boolean noteInputRouteActive;
         private int snapshotCount;
@@ -1935,9 +1970,9 @@ class BoundedControllerBridgeTest
                 this.channelID,
                 true,
                 "Drums",
-                0.8,
-                0.2,
-                0.1,
+                this.observedColor.red () / 255.0,
+                this.observedColor.green () / 255.0,
+                this.observedColor.blue () / 255.0,
                 "Instrument",
                 2,
                 true,

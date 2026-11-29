@@ -5,6 +5,7 @@ package de.mossgrabers.pull.core.runtime.view;
 import de.mossgrabers.pull.core.api.ControllerSnapshot;
 import de.mossgrabers.pull.core.api.EditingPageState;
 import de.mossgrabers.pull.core.api.ControllerPageRef;
+import de.mossgrabers.pull.core.api.DesiredControllerWorkspace;
 import de.mossgrabers.pull.core.api.ParameterSlot;
 import de.mossgrabers.pull.core.api.SessionBankShape;
 import de.mossgrabers.pull.core.view.CompiledWorkspace;
@@ -23,6 +24,8 @@ public final class ControllerPages
     public static final SessionBankShape VS_LIVE_BANK = new SessionBankShape (8, 4);
     public static final SessionBankShape FULL_SESSION_BANK = new SessionBankShape (8, 8);
     private final ControllerPageCompositions compositions = new ControllerPageCompositions ();
+    private final TrackDetailsView trackDetails;
+    private final CompiledWorkspace trackColor;
     private final ControllerPageCompositions.Background note;
     private final ControllerPageCompositions.Background drum;
     private final ControllerPageCompositions.Background drumLegacy;
@@ -32,6 +35,8 @@ public final class ControllerPages
 
     public ControllerPages (final WorkspaceSelection selection, final ControllerLevelViews controls, final PageNavigation navigation, final TrackMixerPageState trackState)
     {
+        this.trackDetails = new TrackDetailsView (controls.selectedTrackToggles ());
+        this.trackColor = CompiledWorkspace.compile ("Track color", controls.composeWithoutNoteController (List.of (this.trackDetails, new TrackColorPickerView (this.trackDetails))));
         final ControllerView drumControls = new DrumControlPadView ();
         // One physical Stop gesture crosses page and grid replacements; every consumer shares it.
         final SessionStopGesture stopGesture = new SessionStopGesture ();
@@ -73,16 +78,18 @@ public final class ControllerPages
         normal.add (normalTrack);
         normal.add (normalMacros);
         for (final var background: List.of (this.note, this.drum, this.drumLegacy, this.session, this.sessionPending))
-            this.compositions.register (controls, background, normal);
+            this.compositions.register (controls, background, normal, this.trackDetails);
         shared.add (vsTrack);
         shared.add (vsMacros);
-        this.compositions.register (controls, this.vsLive, shared);
+        this.compositions.register (controls, this.vsLive, shared, this.trackDetails);
     }
 
     public CompiledWorkspace select (final ControllerPageRef page, final WorkspaceSelection selection, final ControllerSnapshot snapshot)
     {
         final var background = this.background (selection, snapshot);
         if (page.kind () == ControllerPageRef.Kind.CORE) return this.compositions.select (new PageId (page.id ()), background);
+        if ("TRACK_DETAILS".equals (page.id ()) && this.trackDetails.pickingColor (TrackDetailsView.selectedTrack (snapshot)))
+            return this.trackColor;
         final var parameters = this.compositions.deviceParameters (background, page.id ());
         if (parameters != null) return parameters;
         final var observed = snapshot.bridge ().pageDisplay ();
@@ -94,6 +101,12 @@ public final class ControllerPages
     public Set<ParameterSlot> indications (final ControllerPageRef page, final WorkspaceSelection selection, final ControllerSnapshot snapshot)
     {
         return page.kind () == ControllerPageRef.Kind.CORE ? this.compositions.definition (new PageId (page.id ()), this.background (selection, snapshot)).parameterIndications () : Set.of ();
+    }
+
+    public DesiredControllerWorkspace hostWorkspace (final CompiledWorkspace active, final WorkspaceSelection selection, final ControllerSnapshot snapshot)
+    {
+        // The picker replaces pad input and output while the underlying Session bank stays allocated.
+        return (active == this.trackColor ? this.compositions.deviceParameters (this.background (selection, snapshot), "TRACK_DETAILS") : active).desiredControllerWorkspace ();
     }
 
     private ControllerPageCompositions.Background background (final WorkspaceSelection selection, final ControllerSnapshot snapshot)

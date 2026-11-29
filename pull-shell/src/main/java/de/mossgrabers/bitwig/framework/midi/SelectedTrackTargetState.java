@@ -50,6 +50,7 @@ final class SelectedTrackTargetState implements ISelectedTrackNoteTarget
     private final SettableBooleanValue targetActivated;
     private final SettableBooleanValue targetArmed;
     private final SettableEnumValue targetMonitorMode;
+    private final BooleanValue targetMonitoring;
     private final SettableBooleanValue targetMuted;
     private final SoloValue targetSoloed;
     private final BooleanValue targetMutedBySolo;
@@ -95,6 +96,7 @@ final class SelectedTrackTargetState implements ISelectedTrackNoteTarget
         this.targetActivated = checkedTarget.isActivated ();
         this.targetArmed = checkedTarget.arm ();
         this.targetMonitorMode = checkedTarget.monitorMode ();
+        this.targetMonitoring = checkedTarget.isMonitoring ();
         this.targetMuted = checkedTarget.mute ();
         this.targetSoloed = checkedTarget.solo ();
         this.targetMutedBySolo = checkedTarget.isMutedBySolo ();
@@ -118,6 +120,7 @@ final class SelectedTrackTargetState implements ISelectedTrackNoteTarget
         this.targetActivated.markInterested ();
         this.targetArmed.markInterested ();
         this.targetMonitorMode.markInterested ();
+        this.targetMonitoring.markInterested ();
         this.targetMuted.markInterested ();
         this.targetSoloed.markInterested ();
         this.targetMutedBySolo.markInterested ();
@@ -159,7 +162,7 @@ final class SelectedTrackTargetState implements ISelectedTrackNoteTarget
         final long currentGeneration = this.refreshIdentity (trackID, exists);
         final boolean stopped = !exists || this.targetStopped.get ();
 
-        return new SelectedTrackNoteTargetSnapshot (currentGeneration, trackID, exists, valueOrEmpty (this.targetName.get ()), this.targetColor.red (), this.targetColor.green (), this.targetColor.blue (), valueOrEmpty (this.targetType.get ()), this.targetPosition.get (), this.targetCanHoldNotes.get (), this.targetCanHoldAudio.get (), this.targetGroup.get (), this.targetGroupExpanded.get (), this.targetActivated.get (), this.targetArmed.get (), this.readMonitorMode (), this.targetMuted.get (), this.targetSoloed.get (), this.targetMutedBySolo.get (), !stopped, stopped, this.targetVolume.get (), this.targetPan.get ());
+        return new SelectedTrackNoteTargetSnapshot (currentGeneration, trackID, exists, valueOrEmpty (this.targetName.get ()), this.targetColor.red (), this.targetColor.green (), this.targetColor.blue (), valueOrEmpty (this.targetType.get ()), this.targetPosition.get (), this.targetCanHoldNotes.get (), this.targetCanHoldAudio.get (), this.targetGroup.get (), this.targetGroupExpanded.get (), this.targetActivated.get (), this.targetArmed.get (), this.readMonitorMode (), this.targetMuted.get (), this.targetSoloed.get (), this.targetMutedBySolo.get (), !stopped, stopped, this.targetVolume.get (), this.targetPan.get (), this.targetMonitoring.get ());
     }
 
 
@@ -246,6 +249,13 @@ final class SelectedTrackTargetState implements ISelectedTrackNoteTarget
 
 
     /** {@inheritDoc} */
+    @Override
+    public void setColor (final float red, final float green, final float blue)
+    {
+        this.targetColor.set (red, green, blue);
+    }
+
+
     @Override
     public void setMonitorMode (final SelectedTrackMonitorMode mode)
     {

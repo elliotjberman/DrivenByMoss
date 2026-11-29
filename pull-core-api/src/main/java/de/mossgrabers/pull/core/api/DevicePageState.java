@@ -41,16 +41,15 @@ public record DevicePageState (Kind kind, Device device, List<Channel> channels,
     public record Selection (boolean showDevices, boolean drumPadBank,
                              boolean bankHasItems, boolean bankAligned, int bankOffset, int sendIndex,
                              int mixSendOffset, boolean shift, boolean knobEightTouched,
-                             boolean trackPinned, int midiEditChannel, String actionTargetId)
+                             boolean trackPinned, int midiEditChannel)
     {
         public Selection
         {
-            actionTargetId = text (actionTargetId);
             if (bankOffset < 0 || bankOffset > 56 || sendIndex < 0 || sendIndex > 7 ||
                 mixSendOffset < 0 || mixSendOffset > 4 || midiEditChannel < 0 || midiEditChannel > 15)
                 throw new IllegalArgumentException ("Invalid observed selection");
         }
-        public static Selection empty () { return new Selection (false, false, false, true, 0, 0, 0, false, false, false, 0, ""); }
+        public static Selection empty () { return new Selection (false, false, false, true, 0, 0, 0, false, false, false, 0); }
     }
 
     public record Device (boolean exists, String name, boolean enabled, boolean expanded,

@@ -59,10 +59,9 @@ values and assemble complete pages; no host objects or actuator authority cross 
 boundary. In particular, note feedback reads host-observed values separately from the optimistic
 working copy used by legacy note editing.
 
-Track Details also observes the selected bank track or Master's raw `actionTargetId`. Its display
-shows “Waiting for track target...” when that identity is missing or differs from the displayed
-cursor, including a pinned cursor. The frozen physical lights still read that cursor; this display
-check does not change their policy or migrate the legacy actions.
+Track Details renders the private selected-track snapshot and presents an unavailable state when
+that target is absent. The independent cursor-pin and MIDI Edit Channel controls still use their
+existing observed settings.
 
 To add a page, first complete the [capability audit](reloadable-core-migration-guide.md). Project
 its subscribed values into a family presentation, assemble existing components, and declare the

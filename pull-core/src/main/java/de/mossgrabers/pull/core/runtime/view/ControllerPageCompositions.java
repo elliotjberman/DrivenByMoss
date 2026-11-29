@@ -47,7 +47,7 @@ public final class ControllerPageCompositions
     private final Map<Background, CompiledWorkspace> pianoRoll = new LinkedHashMap<> ();
 
     /** Declare all page variants of a background once, validating every physical composition. */
-    public void register (final ControllerLevelViews controllerViews, final Background background, final List<Page> definitions)
+    public void register (final ControllerLevelViews controllerViews, final Background background, final List<Page> definitions, final TrackDetailsView details)
     {
         Objects.requireNonNull (controllerViews, "controllerViews");
         Objects.requireNonNull (background, "background");
@@ -70,6 +70,9 @@ public final class ControllerPageCompositions
             .filter (view -> !(view instanceof LegacyPageDisplayView)).toList ());
         deviceViews.add (new DeviceRemoteControlsView ());
         final Map<String, CompiledWorkspace> parameterPages = new LinkedHashMap<> ();
+        final List<ControllerView> detailViews = new ArrayList<> (deviceViews);
+        detailViews.set (detailViews.size () - 1, details);
+        parameterPages.put ("TRACK_DETAILS", compile (controllerViews, background, details.id (), detailViews));
         final var remotes = compile (controllerViews, background, "device-parameters", deviceViews);
         parameterPages.put ("DEVICE_PARAMS", remotes);
         parameterPages.put ("DEVICE_CHAINS", remotes);
