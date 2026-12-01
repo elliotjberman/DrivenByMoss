@@ -266,6 +266,7 @@ class BoundedControllerBridgeTest
         final var page = pageState (1, de.mossgrabers.pull.core.api.ControllerPageRef.core ("test-page"), 0);
         final var device = pageState (1, de.mossgrabers.pull.core.api.ControllerPageRef.legacy ("DEVICE_PARAMS"), 0);
         final var chains = pageState (2, de.mossgrabers.pull.core.api.ControllerPageRef.legacy ("DEVICE_CHAINS"), 0);
+        final var details = pageState (3, de.mossgrabers.pull.core.api.ControllerPageRef.legacy ("TRACK_DETAILS"), 0);
         for (int index = 1; index <= 8; index++)
         {
             final var knob = PushControlIds.continuous ("KNOB" + index);
@@ -283,7 +284,11 @@ class BoundedControllerBridgeTest
                 assertTrue (fixture.bridge.supportsPageInput (page, button, de.mossgrabers.pull.core.api.event.InputKind.BUTTON));
                 assertTrue (fixture.bridge.supportsPageLight (page, button));
                 assertFalse (fixture.bridge.supportsPageInput (page, button, de.mossgrabers.pull.core.api.event.InputKind.TOUCH));
+                final boolean trackAction = "ROW1_".equals (row) && index != 7;
+                assertEquals (trackAction, fixture.bridge.supportsPageInput (details, button, de.mossgrabers.pull.core.api.event.InputKind.BUTTON));
+                assertEquals (trackAction, fixture.bridge.supportsPageLight (details, button));
             }
+            assertFalse (fixture.bridge.supportsPageInput (details, knob, de.mossgrabers.pull.core.api.event.InputKind.RELATIVE));
             assertFalse (fixture.bridge.supportsPageInput (device, PushControlIds.button ("ROW1_" + index), de.mossgrabers.pull.core.api.event.InputKind.BUTTON));
             assertFalse (fixture.bridge.supportsPageInput (device, PushControlIds.button ("ROW2_" + index), de.mossgrabers.pull.core.api.event.InputKind.BUTTON));
         }
