@@ -985,6 +985,12 @@ final class BoundedControllerBridge implements ControllerBridge
     {
         if (page.effectivePage ().kind () == de.mossgrabers.pull.core.api.ControllerPageRef.Kind.CORE)
             return de.mossgrabers.controller.ableton.push.mode.CorePageMode.containsInput (control, kind);
+        if ("TRACK_DETAILS".equals (page.effectivePage ().legacyAlias ()))
+            return kind == de.mossgrabers.pull.core.api.event.InputKind.BUTTON && switch (control.value ())
+            {
+                case "push.button.row1-1", "push.button.row1-2", "push.button.row1-3", "push.button.row1-4", "push.button.row1-5", "push.button.row1-6", "push.button.row1-8" -> true;
+                default -> false;
+            };
         return java.util.Set.of ("NOTE", "CROSSFADER", "GROOVE", "DEVICE_PARAMS", "DEVICE_CHAINS", "DEVICE_LAYER", "DEVICE_LAYER_VOLUME", "DEVICE_LAYER_PAN",
             "DEVICE_LAYER_SEND1", "DEVICE_LAYER_SEND2", "DEVICE_LAYER_SEND3", "DEVICE_LAYER_SEND4", "DEVICE_LAYER_SEND5", "DEVICE_LAYER_SEND6", "DEVICE_LAYER_SEND7", "DEVICE_LAYER_SEND8").contains (page.effectivePage ().legacyAlias ()) &&
             (kind == de.mossgrabers.pull.core.api.event.InputKind.RELATIVE || kind == de.mossgrabers.pull.core.api.event.InputKind.TOUCH) &&
@@ -994,7 +1000,7 @@ final class BoundedControllerBridge implements ControllerBridge
     @Override
     public boolean supportsPageLight (final de.mossgrabers.pull.core.api.DesiredControllerPageState page, final ControlId control)
     {
-        return page.effectivePage ().kind () == de.mossgrabers.pull.core.api.ControllerPageRef.Kind.CORE && de.mossgrabers.controller.ableton.push.mode.CorePageMode.containsInput (control, de.mossgrabers.pull.core.api.event.InputKind.BUTTON);
+        return this.supportsPageInput (page, control, de.mossgrabers.pull.core.api.event.InputKind.BUTTON);
     }
 
 
